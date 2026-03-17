@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>趣味阅读 · 花花奖励墙</title>
+    <title>趣味阅读 · 花花奖励墙(特效完整版)</title>
     <style>
         * {
             box-sizing: border-box;
@@ -30,14 +30,12 @@
             box-shadow: 0 20px 30px rgba(60, 100, 20, 0.2);
             border: 5px solid #9ec77b;
             position: relative;
-            overflow: hidden;
         }
 
         .decor {
             position: relative;
             height: 50px;
             pointer-events: none;
-            user-select: none;
         }
         .decor-top {
             display: flex;
@@ -106,8 +104,6 @@
             font-weight: bold;
             box-shadow: 0 5px 0 #b18f44;
             cursor: pointer;
-            transition: 0.1s;
-            white-space: nowrap;
         }
         .date-btn:active {
             transform: translateY(5px);
@@ -125,19 +121,18 @@
         /* 左侧个人奖励区 */
         .left-panel {
             flex: 3;
-            min-width: 0;
             background: #f5ffe7;
             border-radius: 50px;
-            padding: 20px 20px 25px;
+            padding: 20px;
             border: 4px solid #90c290;
-            box-shadow: inset 0 2px 8px #cfe8c0, 0 10px 15px #b1cf9a;
+            max-height: 1200px;
+            overflow-y: auto; /* 左侧可以有滚动条，内容多时显示 */
         }
 
         .student-grid {
             display: flex;
             flex-direction: column;
             gap: 10px;
-            margin-top: 15px;
         }
 
         .student-row {
@@ -158,7 +153,6 @@
             color: #205520;
             width: 120px;
             flex-shrink: 0;
-            word-break: break-word;
         }
 
         .flower-controls {
@@ -201,17 +195,14 @@
             font-size: 32px;
             width: 50px;
             height: 50px;
-            line-height: 1;
             cursor: pointer;
             border-radius: 30px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            transition: 0.1s;
             color: #477a2e;
             background: #eaffd6;
             box-shadow: 0 3px 0 #99bb77;
-            font-weight: bold;
         }
         .btn-flower:active {
             transform: translateY(3px);
@@ -239,7 +230,6 @@
             color: #4d3b1a;
             box-shadow: 0 5px 0 #cbae63;
             cursor: pointer;
-            transition: 0.1s;
             border: 1px solid #f5b83d;
             white-space: nowrap;
         }
@@ -249,11 +239,10 @@
         }
         .exchange-btn:disabled {
             opacity: 0.3;
-            transform: none;
             pointer-events: none;
         }
 
-        /* 右侧总累积榜 */
+        /* ========= 右侧总累积榜 - 只有当内容超过左侧高度时才显示滚动条 ========= */
         .right-panel {
             flex: 1.2;
             min-width: 260px;
@@ -261,9 +250,9 @@
             border-radius: 50px;
             padding: 20px 15px;
             border: 4px solid #7fb07f;
-            box-shadow: inset 0 0 0 2px #e3ffcf, 0 8px 12px #aac794;
             display: flex;
             flex-direction: column;
+            height: 1200px; /* 与左侧保持一致高度 */
         }
         .rank-title {
             font-size: 32px;
@@ -272,12 +261,26 @@
             border-bottom: 4px dotted #b1d89b;
             padding-bottom: 12px;
             margin-bottom: 15px;
+            flex-shrink: 0;
         }
         .rank-list {
             list-style: none;
-            overflow-y: auto;
-            max-height: 500px;
-            padding-right: 5px;
+            overflow-y: auto; /* 只有当内容超过容器高度时才显示滚动条 */
+            flex: 1;
+            padding-right: 8px;
+            min-height: 0;
+        }
+        /* 美化滚动条 - 只有当需要时才会显示 */
+        .rank-list::-webkit-scrollbar {
+            width: 8px;
+        }
+        .rank-list::-webkit-scrollbar-track {
+            background: #d4e8c0;
+            border-radius: 10px;
+        }
+        .rank-list::-webkit-scrollbar-thumb {
+            background: #7fa865;
+            border-radius: 10px;
         }
         .rank-item {
             display: flex;
@@ -288,10 +291,8 @@
             padding: 12px 18px;
             margin-bottom: 8px;
             font-size: 22px;
-            font-weight: 500;
             border: 2px solid #96c56b;
             cursor: pointer;
-            transition: background 0.2s;
         }
         .rank-item:hover {
             background: #c8e2b0;
@@ -312,14 +313,14 @@
             text-align: center;
         }
 
-        /* ========= 奖励宝盒（可编辑，无内联提示） ========= */
+        /* 奖励宝盒 */
         .reward-box {
             background: #fefbe0;
             border-radius: 60px;
             padding: 20px 30px;
             margin: 20px 0 10px;
             border: 5px solid #f7c56e;
-            box-shadow: 0 12px 0 #dba44b, inset 0 0 20px #fff2c9;
+            box-shadow: 0 12px 0 #dba44b;
         }
         .box-header {
             display: flex;
@@ -357,23 +358,23 @@
             cursor: pointer;
             box-shadow: 0 8px 0 #b1451a;
             color: white;
-            font-weight: bold;
-            transition: all 0.2s;
             display: flex;
             align-items: center;
             justify-content: center;
+            transition: all 0.2s;
         }
         .spin-btn:active {
             transform: translateY(8px);
             box-shadow: none;
         }
+        /* 筛子放大转动特效 */
         .spin-btn.spin-animate {
-            animation: spinZoom 0.5s ease 2;
+            animation: spinZoom 0.5s ease 6; /* 持续约3秒 */
         }
         @keyframes spinZoom {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.4); background-color: #ffb347; }
-            100% { transform: scale(1); }
+            0% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.5) rotate(180deg); background-color: #ffb347; }
+            100% { transform: scale(1) rotate(360deg); }
         }
 
         .spin-result {
@@ -387,23 +388,26 @@
             color: #a3490c;
             transition: all 0.3s;
         }
+        /* 结果放大特效 + 彩带欢呼 */
         .spin-result.celebrate {
-            animation: resultZoom 0.8s ease, confetti 1s ease;
+            animation: resultZoom 0.8s ease 4, confetti 3s ease; /* 持续3-4秒 */
         }
         @keyframes resultZoom {
             0% { transform: scale(1); background-color: white; }
-            30% { transform: scale(1.5); background-color: #fff2b5; border-color: gold; }
-            70% { transform: scale(1.1); }
+            30% { transform: scale(1.6); background-color: #fff2b5; border-color: gold; }
+            70% { transform: scale(1.2); }
             100% { transform: scale(1); background-color: white; }
         }
         @keyframes confetti {
-            0% { box-shadow: 0 0 0 #ffd966, 0 0 0 #ffb3b3; }
-            25% { box-shadow: 10px -10px 20px #ffd966, -10px 10px 20px #ffb3b3; }
-            50% { box-shadow: 15px -15px 30px #ffd966, -15px 15px 30px #ffb3b3, 20px 20px 40px #c5e0b4; }
-            100% { box-shadow: 0 0 0 #ffd966, 0 0 0 #ffb3b3; }
+            0% { box-shadow: 0 0 0 #ffd966, 0 0 0 #ffb3b3, 0 0 0 #c5e0b4; }
+            10% { box-shadow: 10px -10px 30px #ffd966, -10px 10px 30px #ffb3b3, 20px 20px 40px #c5e0b4; }
+            20% { box-shadow: -15px 15px 40px #ffd966, 15px -15px 40px #ffb3b3, -20px -20px 50px #c5e0b4; }
+            30% { box-shadow: 20px 20px 50px #ffd966, -20px -20px 50px #ffb3b3, 25px -25px 60px #c5e0b4; }
+            50% { box-shadow: -25px 25px 60px #ffd966, 25px -25px 60px #ffb3b3, -30px 30px 70px #c5e0b4; }
+            70% { box-shadow: 15px -15px 50px #ffd966, -15px 15px 50px #ffb3b3, 20px 20px 60px #c5e0b4; }
+            100% { box-shadow: 0 0 0 #ffd966, 0 0 0 #ffb3b3, 0 0 0 #c5e0b4; }
         }
 
-        /* 可编辑的奖励列表 - 无内联提示 */
         .wheel-items {
             display: flex;
             flex-wrap: wrap;
@@ -419,18 +423,31 @@
             font-weight: 600;
             color: #1c551c;
             border: 3px solid #f3a13b;
-            box-shadow: 0 3px 0 #7b964b;
             cursor: pointer;
             transition: all 0.2s;
-            position: relative;
-            user-select: none;
         }
         .wheel-tag:hover {
             transform: scale(1.05);
             background: #c5e6a8;
-            border-color: #ff8c42;
         }
-        /* 移除了 ::after 伪元素，不再显示编辑符号 */
+        /* 被选中的奖励放大特效 */
+        .wheel-tag.winner-highlight {
+            animation: winnerPop 3s ease; /* 持续3秒 */
+            background-color: gold;
+            border-color: orange;
+            color: #a13000;
+            font-weight: bold;
+            box-shadow: 0 0 30px gold;
+            z-index: 10;
+        }
+        @keyframes winnerPop {
+            0% { transform: scale(1); background-color: #b3d9a0; }
+            20% { transform: scale(1.4); background-color: gold; box-shadow: 0 0 40px gold; }
+            40% { transform: scale(1.2); background-color: #ffd700; }
+            60% { transform: scale(1.3); background-color: #ffcc00; }
+            80% { transform: scale(1.1); background-color: #ffd966; }
+            100% { transform: scale(1); background-color: #b3d9a0; }
+        }
 
         .exchange-history {
             background: #fffae9;
@@ -459,10 +476,6 @@
             border-bottom: 1px dashed #f6b556;
             color: #5e3a18;
             cursor: pointer;
-            transition: background 0.2s;
-        }
-        #historyList li:hover {
-            background: #ffddb0;
         }
 
         /* 管理工具条 */
@@ -491,7 +504,6 @@
             border-radius: 60px;
             border: 2px solid #6f9e4f;
             background: #f9fff0;
-            outline: none;
             flex: 1 1 200px;
         }
         .student-editor button, .save-btn {
@@ -503,8 +515,6 @@
             font-weight: bold;
             box-shadow: 0 5px 0 #b59244;
             cursor: pointer;
-            border: 1px solid #e5b65c;
-            transition: 0.1s;
             white-space: nowrap;
         }
         .student-editor button:active, .save-btn:active {
@@ -525,15 +535,8 @@
         @keyframes sparkle {
             0% { transform: scale(1); }
             50% { transform: scale(1.2); text-shadow: 0 0 10px yellow; }
-            100% { transform: scale(1); }
-        }
-        .note {
-            color: #416d33;
-            font-size: 16px;
-            margin-left: 10px;
         }
 
-        /* 全局编辑提示（小字放在最底部） */
         .global-edit-hint {
             text-align: center;
             margin-top: 15px;
@@ -543,13 +546,49 @@
             padding: 8px 20px;
             border-radius: 50px;
             display: inline-block;
-            width: auto;
             border: 2px dotted #c49b63;
         }
         .hint-container {
             display: flex;
             justify-content: center;
             width: 100%;
+        }
+
+        /* 声效视觉反馈 - 模拟欢呼、鼓掌、撒彩带 */
+        .sound-wave {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: radial-gradient(circle at center, rgba(255,215,0,0.2) 0%, transparent 70%);
+            animation: soundPulse 3s ease;
+            z-index: 9999;
+        }
+        @keyframes soundPulse {
+            0% { opacity: 0; transform: scale(0.5); }
+            20% { opacity: 0.8; transform: scale(1.5); background: radial-gradient(circle at center, rgba(255,215,0,0.5) 0%, rgba(255,100,100,0.3) 50%, transparent 80%); }
+            40% { opacity: 0.6; transform: scale(2); background: radial-gradient(circle at center, rgba(255,100,100,0.4) 0%, rgba(100,255,100,0.3) 50%, transparent 80%); }
+            60% { opacity: 0.4; transform: scale(1.8); background: radial-gradient(circle at center, rgba(100,255,100,0.4) 0%, rgba(255,215,0,0.3) 50%, transparent 80%); }
+            80% { opacity: 0.2; transform: scale(1.2); background: radial-gradient(circle at center, rgba(255,215,0,0.3) 0%, transparent 80%); }
+            100% { opacity: 0; transform: scale(1); }
+        }
+
+        /* 额外彩带粒子效果 */
+        .confetti-particle {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: gold;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            animation: fall 3s ease forwards;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
         }
     </style>
 </head>
@@ -561,7 +600,7 @@
         <span class="grass">🌼🌱🌿🐝</span>
     </div>
     <div style="text-align: center;">
-        <div class="header-title">🌸 趣味阅读 · 花花奖励墙🌸</div>
+        <div class="header-title">🌸 趣味阅读 · 花花奖励墙 🌸</div>
     </div>
 
     <!-- 日期栏 -->
@@ -585,7 +624,7 @@
             <div id="studentListContainer" class="student-grid"></div>
         </div>
 
-        <!-- 右侧：总累积榜（可双击修改数值） -->
+        <!-- 右侧：总累积榜 - 只有当内容超过左侧高度时才显示滚动条 -->
         <div class="right-panel">
             <div class="rank-title">
                 <span>🏆</span> 总累积榜 <span>🏆</span>
@@ -597,7 +636,7 @@
         </div>
     </div>
 
-    <!-- 奖励宝盒（可编辑，无内联提示） -->
+    <!-- 奖励宝盒 -->
     <div class="reward-box">
         <div class="box-header">
             <h2>🎁 奖励宝盒</h2>
@@ -606,10 +645,7 @@
                 <span class="spin-result" id="spinResult">等待转动……</span>
             </div>
         </div>
-        <div class="wheel-items" id="rewardTagsContainer">
-            <!-- 动态生成奖励标签 -->
-        </div>
-        <!-- 没有内联提示 -->
+        <div class="wheel-items" id="rewardTagsContainer"></div>
         <div class="exchange-history">
             <div class="history-title">📋 最近兑换记录 </div>
             <ul id="historyList">
@@ -628,10 +664,10 @@
         <button class="save-btn" id="saveDataBtn">💾 保存全部</button>
     </div>
 
-    <!-- 全局编辑提示（小字放在最底部） -->
+    <!-- 全局编辑提示 -->
     <div class="hint-container">
         <div class="global-edit-hint">
-            ✏️ 双击可修改/删除 · 空白处双击可添加
+            ✏️ 双击项目可修改/删除 · 空白处双击可添加项目
         </div>
     </div>
 
@@ -642,9 +678,10 @@
     </div>
 </div>
 
+<div id="soundEffect" style="display: none;"></div>
+
 <script>
     (function() {
-        // 默认奖励项目（可编辑）
         const DEFAULT_REWARDS = [
             "🎵 点播一首歌",
             "🎬 点播动画短片",
@@ -659,25 +696,22 @@
             "🌟 请你夸夸我"
         ];
 
-        // 默认学生名单
         const DEFAULT_NAMES = [
             "申恩义", "杜翼鹏", "陈昊硕", "杜振涛", "陈子琰",
             "申卫林", "张辰旭", "杜米洛", "陈梦涵", "杜欣杰",
             "陈晓涵", "杜晨淼", "孟彩熙"
         ];
 
-        // 全局数据
         let students = [...DEFAULT_NAMES];
         let dates = [];
-        let flowersByDate = {};   // date -> { 学生名: {current, total} }
-        let exchangeHistory = [];  // 数组元素 { date, student, reward, timestamp }
-        let rewards = [];          // 可编辑的奖励列表
+        let flowersByDate = {};
+        let exchangeHistory = [];
+        let rewards = [];
 
         let currentDate = null;
 
-        // 加载数据
         function loadFromStorage() {
-            const stored = localStorage.getItem('flowerRewardWallSimpleEdit');
+            const stored = localStorage.getItem('flowerRewardWallFinalV2');
             if (stored) {
                 try {
                     const data = JSON.parse(stored);
@@ -688,7 +722,6 @@
                     if (data.rewards) rewards = data.rewards;
                 } catch (e) {}
             }
-            // 如果rewards为空，使用默认
             if (!rewards || rewards.length === 0) {
                 rewards = [...DEFAULT_REWARDS];
             }
@@ -718,7 +751,7 @@
                 exchangeHistory,
                 rewards
             };
-            localStorage.setItem('flowerRewardWallSimpleEdit', JSON.stringify(data));
+            localStorage.setItem('flowerRewardWallFinalV2', JSON.stringify(data));
         }
 
         function getCurrentDayRecords() {
@@ -745,7 +778,6 @@
             return totalMap;
         }
 
-        // 渲染日期下拉框
         function renderDateSelect() {
             const sel = document.getElementById('dateSelect');
             sel.innerHTML = '';
@@ -759,7 +791,6 @@
             document.getElementById('currentDateLabel').textContent = `📅 ${currentDate || ''} 小花花`;
         }
 
-        // 渲染左侧学生列表
         function renderStudentRows() {
             const container = document.getElementById('studentListContainer');
             if (!container) return;
@@ -777,7 +808,6 @@
                 const nameSpan = document.createElement('span');
                 nameSpan.className = 'student-name';
                 nameSpan.textContent = name;
-                nameSpan.title = '双击修改名字(全局)';
                 nameSpan.addEventListener('dblclick', (e) => {
                     e.stopPropagation();
                     const newName = prompt('修改学生姓名(全局生效)', name);
@@ -858,14 +888,10 @@
                 exchangeBtn.className = 'exchange-btn';
                 exchangeBtn.textContent = '兑换 7朵';
                 exchangeBtn.disabled = currentFlowers < 7;
-                exchangeBtn.addEventListener('click', () => {
+                exchangeBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
                     if (currentFlowers >= 7) {
-                        if(confirm('是否直接消耗7朵花（无奖励）？建议使用“快乐转盘”抽取奖励')) {
-                            const day = flowersByDate[currentDate];
-                            day[name].current -= 7;
-                            persistToStorage();
-                            renderAll();
-                        }
+                        spinWheelWithStudent(name);
                     }
                 });
 
@@ -882,7 +908,7 @@
             });
         }
 
-        // 渲染总累积榜（可双击修改）
+        // 渲染总累积榜
         function renderRankList() {
             const rankUl = document.getElementById('rankList');
             rankUl.innerHTML = '';
@@ -893,7 +919,6 @@
                 const li = document.createElement('li');
                 li.className = 'rank-item';
                 li.innerHTML = `<span class="rank-name">${item.name}</span><span class="rank-num">${item.total}</span>`;
-                // 双击修改累积值（用于测试）
                 li.addEventListener('dblclick', (e) => {
                     e.stopPropagation();
                     const newTotal = prompt(`修改 ${item.name} 的总累积榜数值`, item.total);
@@ -918,7 +943,6 @@
             });
         }
 
-        // 渲染可编辑的奖励标签（无内联提示）
         function renderRewardTags() {
             const container = document.getElementById('rewardTagsContainer');
             container.innerHTML = '';
@@ -926,7 +950,8 @@
                 const tag = document.createElement('span');
                 tag.className = 'wheel-tag';
                 tag.textContent = reward;
-                // 双击修改/删除
+                tag.dataset.reward = reward;
+                tag.dataset.index = index;
                 tag.addEventListener('dblclick', (e) => {
                     e.stopPropagation();
                     const action = prompt(`编辑奖励：\n1-修改\n2-删除\n3-取消`, '1');
@@ -947,7 +972,6 @@
                 });
                 container.appendChild(tag);
             });
-            // 添加一个隐形的“添加”占位符，双击空白区域添加
             container.addEventListener('dblclick', (e) => {
                 if (e.target === container) {
                     const newReward = prompt('输入新奖励内容（如 "🎮 游戏时间"）');
@@ -960,7 +984,6 @@
             });
         }
 
-        // 渲染历史记录（可双击修改）
         function renderHistory() {
             const historyUl = document.getElementById('historyList');
             historyUl.innerHTML = '';
@@ -1011,16 +1034,46 @@
             renderAll();
         }
 
-        // 转盘抽奖
-        function spinWheel() {
-            if (students.length === 0) { alert('没有学生'); return; }
-            if (rewards.length === 0) { alert('奖励宝盒是空的，请先添加奖励！'); return; }
+        // 声效视觉反馈
+        function playSoundEffect() {
+            // 主光波效果
+            const wave = document.createElement('div');
+            wave.className = 'sound-wave';
+            document.body.appendChild(wave);
             
-            const btn = document.getElementById('spinWheelBtn');
-            btn.classList.add('spin-animate');
-            setTimeout(() => btn.classList.remove('spin-animate'), 1000);
+            // 额外彩带粒子
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.className = 'confetti-particle';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                    particle.style.width = Math.random() * 15 + 5 + 'px';
+                    particle.style.height = particle.style.width;
+                    document.body.appendChild(particle);
+                    setTimeout(() => particle.remove(), 3000);
+                }, i * 50);
+            }
+            
+            setTimeout(() => {
+                wave.remove();
+            }, 3000);
+        }
 
-            let studentName = prompt('请输入获得抽奖机会的学生姓名', students[0]);
+        function highlightReward(rewardText) {
+            const tags = document.querySelectorAll('.wheel-tag');
+            tags.forEach(tag => {
+                tag.classList.remove('winner-highlight');
+                if (tag.textContent === rewardText) {
+                    tag.classList.add('winner-highlight');
+                }
+            });
+        }
+
+        function spinWheelWithStudent(studentName) {
+            if (!studentName) {
+                studentName = prompt('请输入获得抽奖机会的学生姓名', students[0]);
+            }
             if (!studentName) return;
             if (!students.includes(studentName)) {
                 alert('姓名不在名单中');
@@ -1044,13 +1097,36 @@
                 timestamp: new Date().toISOString()
             });
 
+            // 筛子放大转动特效
+            const btn = document.getElementById('spinWheelBtn');
+            btn.classList.add('spin-animate');
+            
+            // 结果放大特效 + 彩带
             const resultSpan = document.getElementById('spinResult');
             resultSpan.textContent = `✨ ${reward} ✨`;
             resultSpan.classList.add('celebrate');
-            setTimeout(() => resultSpan.classList.remove('celebrate'), 1500);
+
+            // 被选中的奖励放大特效
+            highlightReward(reward);
+            
+            // 声效视觉反馈
+            playSoundEffect();
+
+            // 3.5秒后移除动画
+            setTimeout(() => {
+                btn.classList.remove('spin-animate');
+                resultSpan.classList.remove('celebrate');
+                setTimeout(() => {
+                    document.querySelectorAll('.wheel-tag').forEach(t => t.classList.remove('winner-highlight'));
+                }, 500);
+            }, 3500);
 
             persistToStorage();
             renderAll();
+        }
+
+        function spinWheel() {
+            spinWheelWithStudent(null);
         }
 
         function renderAll() {
@@ -1061,7 +1137,6 @@
             renderHistory();
         }
 
-        // 日期操作
         function addNewDate() {
             const newDate = prompt('请输入新日期 (YYYY-MM-DD)', '');
             if (!newDate) return;
