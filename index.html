@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>趣味阅读 · 花花奖励墙 + 快乐转盘宝盒</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #d9f0c5;
+            font-family: 'Segoe UI', 'Comic Sans MS', '幼圆', 'Yuanti SC', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .reward-wall {
+            max-width: 1600px;
+            width: 100%;
+            background-color: #e2f3d3;
+            border-radius: 60px 60px 40px 40px;
+            padding: 30px 25px 35px 25px;
+            box-shadow: 0 20px 30px rgba(60, 100, 20, 0.2);
+            border: 5px solid #9ec77b;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .decor {
+            position: relative;
+            height: 50px;
+            pointer-events: none;
+            user-select: none;
+        }
+        .decor-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: -15px;
+            margin-bottom: 5px;
+        }
+        .decor-bottom {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            margin-bottom: 5px;
+        }
+        .grass { font-size: 40px; filter: drop-shadow(2px 8px 6px #8fb87a); }
+        .animal { font-size: 45px; filter: drop-shadow(0 6px 4px #aacf97); margin: 0 10px; }
+
+        .header-title {
+            text-align: center;
+            font-size: 42px;
+            font-weight: bold;
+            color: #2b6b2b;
+            text-shadow: 4px 4px 0 #c0e0b0, 6px 6px 0 rgba(0,0,0,0.1);
+            letter-spacing: 4px;
+            background: rgba(255,255,230,0.6);
+            border-radius: 100px;
+            padding: 10px 30px;
+            display: inline-block;
+            margin: 0 auto 20px;
+            border: 3px dashed #6f9e4f;
+        }
+
+        /* 日期栏 */
+        .date-bar {
+            background: #cbe8b1;
+            border-radius: 60px;
+            padding: 15px 25px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 15px;
+            border: 3px solid #86b36e;
+        }
+        .date-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .date-selector select {
+            font-size: 22px;
+            padding: 8px 20px;
+            border-radius: 40px;
+            border: 2px solid #538e3b;
+            background: #f3ffe0;
+            font-weight: bold;
+            color: #1a4f1a;
+        }
+        .date-btn {
+            background: #fed479;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 22px;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 5px 0 #b18f44;
+            cursor: pointer;
+            transition: 0.1s;
+            white-space: nowrap;
+        }
+        .date-btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+        .date-input {
+            font-size: 20px;
+            padding: 8px 15px;
+            border-radius: 50px;
+            border: 2px solid #6f9e4f;
+            background: #f9fff0;
+        }
+
+        .horizontal-main {
+            display: flex;
+            flex-direction: row;
+            gap: 25px;
+            align-items: stretch;
+            margin-bottom: 25px;
+        }
+
+        /* 左侧个人奖励区（当前日期） */
+        .left-panel {
+            flex: 3;
+            min-width: 0;
+            background: #f5ffe7;
+            border-radius: 50px;
+            padding: 20px 20px 25px;
+            border: 4px solid #90c290;
+            box-shadow: inset 0 2px 8px #cfe8c0, 0 10px 15px #b1cf9a;
+        }
+
+        .student-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .student-row {
+            display: flex;
+            align-items: center;
+            background: #ffffffd9;
+            border-radius: 50px;
+            padding: 8px 15px 8px 20px;
+            box-shadow: 0 4px 0 #8cb27c;
+            border: 1px solid #a6cf7a;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .student-name {
+            font-size: 22px;
+            font-weight: 600;
+            color: #205520;
+            width: 120px;
+            flex-shrink: 0;
+            word-break: break-word;
+        }
+
+        .flower-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .flower-badge {
+            display: flex;
+            align-items: center;
+            background: #ecfde0;
+            border-radius: 40px;
+            padding: 5px 15px 5px 10px;
+            border: 2px solid #f59bc0;
+            min-width: 100px;
+            justify-content: space-between;
+        }
+
+        .flower-icon-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 28px;
+        }
+
+        .flower-count {
+            font-size: 26px;
+            font-weight: bold;
+            margin-left: 8px;
+            color: #bb2f6c;
+            min-width: 35px;
+            text-align: center;
+        }
+
+        .btn-flower {
+            background: none;
+            border: none;
+            font-size: 32px;
+            width: 50px;
+            height: 50px;
+            line-height: 1;
+            cursor: pointer;
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.1s;
+            color: #477a2e;
+            background: #eaffd6;
+            box-shadow: 0 3px 0 #99bb77;
+            font-weight: bold;
+        }
+        .btn-flower:active {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+        .btn-flower.minus {
+            color: #b34141;
+            background: #ffe1e1;
+            box-shadow: 0 3px 0 #c78888;
+        }
+
+        .exchange-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+        .exchange-btn {
+            background: #feda7a;
+            border: none;
+            border-radius: 40px;
+            padding: 8px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #4d3b1a;
+            box-shadow: 0 5px 0 #cbae63;
+            cursor: pointer;
+            transition: 0.1s;
+            border: 1px solid #f5b83d;
+            white-space: nowrap;
+        }
+        .exchange-btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+        .exchange-btn:disabled {
+            opacity: 0.3;
+            transform: none;
+            pointer-events: none;
+        }
+
+        /* 右侧总累积榜（跨日期汇总） */
+        .right-panel {
+            flex: 1.2;
+            min-width: 260px;
+            background: #f3ffea;
+            border-radius: 50px;
+            padding: 20px 15px;
+            border: 4px solid #7fb07f;
+            box-shadow: inset 0 0 0 2px #e3ffcf, 0 8px 12px #aac794;
+            display: flex;
+            flex-direction: column;
+        }
+        .rank-title {
+            font-size: 32px;
+            text-align: center;
+            color: #266b26;
+            border-bottom: 4px dotted #b1d89b;
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .rank-list {
+            list-style: none;
+            overflow-y: auto;
+            max-height: 500px;
+            padding-right: 5px;
+        }
+        .rank-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #dff0d0;
+            border-radius: 40px;
+            padding: 12px 18px;
+            margin-bottom: 8px;
+            font-size: 22px;
+            font-weight: 500;
+            border: 2px solid #96c56b;
+        }
+        .rank-name {
+            color: #1a4f1a;
+            max-width: 150px;
+            word-break: break-word;
+        }
+        .rank-num {
+            background: white;
+            border-radius: 30px;
+            padding: 4px 15px;
+            font-weight: 700;
+            color: #c43d79;
+            border: 2px solid #f8accc;
+        }
+
+        /* ========= 奖励宝盒 + 快乐转盘区域 ========= */
+        .reward-box {
+            background: #fefbe0;
+            border-radius: 60px;
+            padding: 20px 30px;
+            margin: 20px 0 10px;
+            border: 5px solid #f7c56e;
+            box-shadow: 0 12px 0 #dba44b, inset 0 0 20px #fff2c9;
+        }
+        .box-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .box-header h2 {
+            font-size: 40px;
+            color: #aa4e1c;
+            text-shadow: 3px 3px 0 #ffd78c;
+            background: #ffedb5;
+            display: inline-block;
+            padding: 10px 40px;
+            border-radius: 60px;
+            margin: 0;
+        }
+        .spin-panel {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #ffe3a4;
+            padding: 15px 30px;
+            border-radius: 50px;
+            border: 3px solid #c8822b;
+        }
+        .spin-btn {
+            background: #ff8a5c;
+            border: none;
+            font-size: 36px;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #b1451a;
+            color: white;
+            font-weight: bold;
+            transition: 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .spin-btn:active {
+            transform: translateY(8px);
+            box-shadow: none;
+        }
+        .spin-btn:disabled {
+            opacity: 0.5;
+            transform: none;
+            pointer-events: none;
+        }
+        .spin-result {
+            font-size: 32px;
+            background: white;
+            border-radius: 50px;
+            padding: 10px 25px;
+            min-width: 300px;
+            border: 4px dashed #f0943a;
+            font-weight: bold;
+            color: #a3490c;
+        }
+        .wheel-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 15px;
+            margin: 15px 0;
+            justify-content: center;
+        }
+        .wheel-tag {
+            background: #b3d9a0;
+            border-radius: 40px;
+            padding: 8px 22px;
+            font-size: 22px;
+            font-weight: 600;
+            color: #1c551c;
+            border: 3px solid #f3a13b;
+            box-shadow: 0 3px 0 #7b964b;
+        }
+        .exchange-history {
+            background: #fffae9;
+            border-radius: 50px;
+            padding: 15px;
+            margin-top: 15px;
+            border: 3px solid #dba958;
+        }
+        .history-title {
+            font-size: 26px;
+            font-weight: bold;
+            color: #784421;
+            margin-bottom: 10px;
+        }
+        #historyList {
+            list-style: none;
+            max-height: 150px;
+            overflow-y: auto;
+            background: #fff0d4;
+            border-radius: 40px;
+            padding: 12px 20px;
+            font-size: 20px;
+        }
+        #historyList li {
+            padding: 5px 0;
+            border-bottom: 1px dashed #f6b556;
+            color: #5e3a18;
+        }
+
+        /* 管理工具条 */
+        .manage-bar {
+            margin-top: 20px;
+            background: #cee6bc;
+            border-radius: 60px;
+            padding: 15px 25px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            border: 3px solid #9fb57b;
+        }
+        .student-editor {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            flex: 3;
+        }
+        .student-editor input {
+            padding: 12px 18px;
+            font-size: 18px;
+            border-radius: 60px;
+            border: 2px solid #6f9e4f;
+            background: #f9fff0;
+            outline: none;
+            flex: 1 1 200px;
+        }
+        .student-editor button, .save-btn {
+            background: #fec85e;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 25px;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 5px 0 #b59244;
+            cursor: pointer;
+            border: 1px solid #e5b65c;
+            transition: 0.1s;
+            white-space: nowrap;
+        }
+        .student-editor button:active, .save-btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+        .save-btn {
+            background: #a4d47c;
+            box-shadow: 0 5px 0 #61853e;
+            color: #1f421f;
+            font-size: 24px;
+            padding: 12px 35px;
+        }
+
+        .flower-gold {
+            animation: sparkle 1s infinite;
+        }
+        @keyframes sparkle {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); text-shadow: 0 0 10px yellow; }
+            100% { transform: scale(1); }
+        }
+        .note {
+            color: #416d33;
+            font-size: 16px;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="reward-wall">
+    <div class="decor-top decor">
+        <span class="grass">🌿🌱🌿🐞</span>
+        <span class="animal">🐇🐻‍❄️🐿️</span>
+        <span class="grass">🌼🌱🌿🐝</span>
+    </div>
+    <div style="text-align: center;">
+        <div class="header-title">🌸 趣味阅读 · 花花奖励墙(快乐转盘版) 🌸</div>
+    </div>
+
+    <!-- 日期栏 -->
+    <div class="date-bar">
+        <div class="date-selector">
+            <span style="font-size: 24px; font-weight: bold; color: #1e4f1e;">📅 上课日期：</span>
+            <select id="dateSelect" style="min-width: 200px;"></select>
+            <button class="date-btn" id="addDateBtn">➕ 新增日期</button>
+            <button class="date-btn" id="renameDateBtn">✏️ 修改日期</button>
+            <button class="date-btn" id="deleteDateBtn">🗑️ 删除日期</button>
+        </div>
+        <div style="display: flex; gap: 8px; margin-left: auto;">
+            <span style="font-size: 22px; background: #e0f0cc; padding: 5px 18px; border-radius: 40px;">✨ 当前日期专用</span>
+        </div>
+    </div>
+
+    <div class="horizontal-main">
+        <!-- 左侧：当前日期下的个人奖励 -->
+        <div class="left-panel">
+            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 5px;">
+                <span style="font-size: 30px;">🌸</span>
+                <span style="font-size: 28px; color: #2b6b2b;" id="currentDateLabel"></span>
+            </div>
+            <div id="studentListContainer" class="student-grid"></div>
+        </div>
+
+        <!-- 右侧：总累积榜 -->
+        <div class="right-panel">
+            <div class="rank-title">
+                <span>🏆</span> 总累积榜 (所有日期) <span>🏆</span>
+            </div>
+            <div id="rankList" class="rank-list"></div>
+            <div style="margin-top: 12px; font-size: 18px; text-align: center; background: #dcf0c8; border-radius: 30px; padding: 8px;">
+                ⭐ 兑换仅扣当日,总累积不变 ⭐
+            </div>
+        </div>
+    </div>
+
+    <!-- ========= 奖励宝盒 + 快乐转盘 ========= -->
+    <div class="reward-box">
+        <div class="box-header">
+            <h2>🎁 快乐转盘·奖励宝盒</h2>
+            <div class="spin-panel">
+                <button class="spin-btn" id="spinWheelBtn" title="消耗7朵小花，转动一次">🎲</button>
+                <span class="spin-result" id="spinResult">等待转动……</span>
+            </div>
+        </div>
+        <div class="wheel-items">
+            <span class="wheel-tag">🎵 点播一首歌</span>
+            <span class="wheel-tag">🎬 点播动画短片</span>
+            <span class="wheel-tag">😂 搞笑一分钟</span>
+            <span class="wheel-tag">👑 荣誉小班长</span>
+            <span class="wheel-tag">🏅 专属称号</span>
+            <span class="wheel-tag">🤝 老师的小助手</span>
+            <span class="wheel-tag">🖼️ 课堂壁纸选择权</span>
+            <span class="wheel-tag">📢 朗读小明星</span>
+            <span class="wheel-tag">🎨 小小画家</span>
+            <span class="wheel-tag">🔍 点播趣味知识</span>
+            <span class="wheel-tag">🌟 请你夸夸我</span>
+        </div>
+        <div class="exchange-history">
+            <div class="history-title">📋 最近兑换记录</div>
+            <ul id="historyList">
+                <li>✨ 等待兑换……</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 学生管理工具条 -->
+    <div class="manage-bar">
+        <div class="student-editor">
+            <input type="text" id="newStudentName" placeholder="新同学名字" value="">
+            <button id="addStudentBtn">➕ 添加</button>
+            <button id="deleteSelectedBtn">✖️ 删除最后</button>
+            <span class="note">(双击名字可编辑, 全局生效)</span>
+        </div>
+        <button class="save-btn" id="saveDataBtn">💾 保存全部</button>
+    </div>
+
+    <div class="decor-bottom decor">
+        <span class="animal">🦊🐼🐨</span>
+        <span class="grass">🌿🌸🌿🐢</span>
+        <span class="animal">🐧🦋🐝</span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- 固定奖励项目（11项，包含“请你夸夸我”）-----
+        const REWARDS = [
+            "🎵 点播一首歌",
+            "🎬 点播动画短片",
+            "😂 搞笑一分钟",
+            "👑 荣誉小班长",
+            "🏅 专属称号",
+            "🤝 老师的小助手",
+            "🖼️ 课堂壁纸选择权",
+            "📢 朗读小明星",
+            "🎨 小小画家",
+            "🔍 点播趣味知识",
+            "🌟 请你夸夸我"
+        ];
+
+        // 默认学生名单
+        const DEFAULT_NAMES = [
+            "申恩义", "杜翼鹏", "陈昊硕", "杜振涛", "陈子琰",
+            "申卫林", "张辰旭", "杜米洛", "陈梦涵", "杜欣杰",
+            "陈晓涵", "杜晨淼", "孟彩熙"
+        ];
+
+        // 全局数据结构
+        let students = [...DEFAULT_NAMES];
+        let dates = [];
+        let flowersByDate = {};   // date -> { 学生名: {current, total} }
+        // 新增：兑换历史记录 (按日期 + 学生 + 奖励)
+        let exchangeHistory = [];  // 数组元素 { date, student, reward, timestamp }
+
+        let currentDate = null;
+
+        // ----- 初始化加载 -----
+        function loadFromStorage() {
+            const stored = localStorage.getItem('flowerRewardWallWheel');
+            if (stored) {
+                try {
+                    const data = JSON.parse(stored);
+                    if (data.students) students = data.students;
+                    if (data.dates) dates = data.dates;
+                    if (data.flowersByDate) flowersByDate = data.flowersByDate;
+                    if (data.exchangeHistory) exchangeHistory = data.exchangeHistory;
+                } catch (e) {}
+            }
+            if (dates.length === 0) {
+                const today = new Date().toISOString().slice(0,10);
+                dates = [today];
+            }
+            ensureDateConsistency();
+            currentDate = dates[0];
+        }
+
+        function ensureDateConsistency() {
+            dates.forEach(date => {
+                if (!flowersByDate[date]) flowersByDate[date] = {};
+                const dayMap = flowersByDate[date];
+                students.forEach(name => {
+                    if (!dayMap[name]) dayMap[name] = { current: 0, total: 0 };
+                });
+            });
+        }
+
+        function persistToStorage() {
+            const data = {
+                students,
+                dates,
+                flowersByDate,
+                exchangeHistory
+            };
+            localStorage.setItem('flowerRewardWallWheel', JSON.stringify(data));
+        }
+
+        function getCurrentDayRecords() {
+            if (!currentDate) return {};
+            if (!flowersByDate[currentDate]) flowersByDate[currentDate] = {};
+            const dayMap = flowersByDate[currentDate];
+            students.forEach(name => {
+                if (!dayMap[name]) dayMap[name] = { current: 0, total: 0 };
+            });
+            return dayMap;
+        }
+
+        function computeTotalAccumulation() {
+            const totalMap = {};
+            students.forEach(name => totalMap[name] = 0);
+            dates.forEach(date => {
+                const day = flowersByDate[date];
+                if (day) {
+                    students.forEach(name => {
+                        if (day[name] && day[name].total) totalMap[name] += day[name].total;
+                    });
+                }
+            });
+            return totalMap;
+        }
+
+        // 渲染日期下拉框
+        function renderDateSelect() {
+            const sel = document.getElementById('dateSelect');
+            sel.innerHTML = '';
+            dates.forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d;
+                opt.textContent = d;
+                if (d === currentDate) opt.selected = true;
+                sel.appendChild(opt);
+            });
+            document.getElementById('currentDateLabel').textContent = `📅 ${currentDate || ''} 小花花`;
+        }
+
+        // 渲染左侧学生列表
+        function renderStudentRows() {
+            const container = document.getElementById('studentListContainer');
+            if (!container) return;
+            container.innerHTML = '';
+            const dayRecords = getCurrentDayRecords();
+
+            students.forEach((name, idx) => {
+                const rec = dayRecords[name] || { current: 0, total: 0 };
+                const currentFlowers = rec.current || 0;
+
+                const row = document.createElement('div');
+                row.className = 'student-row';
+                row.dataset.index = idx;
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'student-name';
+                nameSpan.textContent = name;
+                nameSpan.title = '双击修改名字(全局)';
+                nameSpan.addEventListener('dblclick', (e) => {
+                    e.stopPropagation();
+                    const newName = prompt('修改学生姓名(全局生效)', name);
+                    if (newName && newName.trim() !== '' && !students.includes(newName.trim())) {
+                        const oldName = name;
+                        const newNameClean = newName.trim();
+                        const idx = students.indexOf(oldName);
+                        if (idx !== -1) students[idx] = newNameClean;
+                        dates.forEach(date => {
+                            const day = flowersByDate[date];
+                            if (day && day[oldName] !== undefined) {
+                                day[newNameClean] = day[oldName];
+                                delete day[oldName];
+                            }
+                        });
+                        // 历史记录中的名字也要改（简单起见，保留原名不修改，但影响不大）
+                        persistToStorage();
+                        renderAll();
+                    } else if (newName && newName.trim() !== '') {
+                        alert('名字已存在或无效');
+                    }
+                });
+
+                const controlsDiv = document.createElement('div');
+                controlsDiv.className = 'flower-controls';
+
+                const plusBtn = document.createElement('button');
+                plusBtn.className = 'btn-flower';
+                plusBtn.innerHTML = '➕';
+                plusBtn.addEventListener('click', () => {
+                    const day = flowersByDate[currentDate];
+                    if (!day[name]) day[name] = { current: 0, total: 0 };
+                    day[name].current += 1;
+                    day[name].total += 1;
+                    persistToStorage();
+                    renderAll();
+                });
+
+                const minusBtn = document.createElement('button');
+                minusBtn.className = 'btn-flower minus';
+                minusBtn.innerHTML = '➖';
+                minusBtn.addEventListener('click', () => {
+                    const day = flowersByDate[currentDate];
+                    if (!day[name]) day[name] = { current: 0, total: 0 };
+                    if (day[name].current > 0) {
+                        day[name].current -= 1;
+                        if (day[name].total > 0) day[name].total -= 1;
+                        persistToStorage();
+                        renderAll();
+                    } else {
+                        alert('当前日期下没有可减花朵');
+                    }
+                });
+
+                const badgeDiv = document.createElement('div');
+                badgeDiv.className = 'flower-badge';
+                const iconSpan = document.createElement('span');
+                iconSpan.className = 'flower-icon-group';
+                for (let i = 0; i < currentFlowers; i++) {
+                    const f = document.createElement('span');
+                    f.textContent = '🌸';
+                    f.style.fontSize = '30px';
+                    f.classList.add('flower-gold');
+                    iconSpan.appendChild(f);
+                }
+                if (currentFlowers === 0) {
+                    iconSpan.innerHTML = '<span style="font-size:24px;opacity:0.5;">🌸</span>';
+                }
+                const countSpan = document.createElement('span');
+                countSpan.className = 'flower-count';
+                countSpan.textContent = currentFlowers;
+
+                badgeDiv.appendChild(iconSpan);
+                badgeDiv.appendChild(countSpan);
+
+                // 兑换按钮（原来就有，但我们现在保留它，用于“兑换7朵”的原有逻辑，但也可以与转盘共存）
+                // 为了不冲突，保留“兑换”按钮，但老师可引导学生用转盘抽奖。
+                const exchangeDiv = document.createElement('div');
+                exchangeDiv.className = 'exchange-area';
+                const exchangeBtn = document.createElement('button');
+                exchangeBtn.className = 'exchange-btn';
+                exchangeBtn.textContent = '兑换 7朵';
+                exchangeBtn.disabled = currentFlowers < 7;
+                exchangeBtn.addEventListener('click', () => {
+                    if (currentFlowers >= 7) {
+                        // 注意：原有的兑换只是减少花朵，没有奖励，我们也可以将其关联到转盘？但为了保留原始功能，暂时保留，建议老师用转盘
+                        if(confirm('是否直接消耗7朵花（无奖励）？建议使用“快乐转盘”抽取奖励')) {
+                            const day = flowersByDate[currentDate];
+                            day[name].current -= 7;
+                            persistToStorage();
+                            renderAll();
+                        }
+                    }
+                });
+
+                exchangeDiv.appendChild(exchangeBtn);
+
+                controlsDiv.appendChild(plusBtn);
+                controlsDiv.appendChild(minusBtn);
+                controlsDiv.appendChild(badgeDiv);
+
+                row.appendChild(nameSpan);
+                row.appendChild(controlsDiv);
+                row.appendChild(exchangeDiv);
+                container.appendChild(row);
+            });
+        }
+
+        // 渲染总累积榜
+        function renderRankList() {
+            const rankUl = document.getElementById('rankList');
+            rankUl.innerHTML = '';
+            const totalMap = computeTotalAccumulation();
+            const sorted = students.map(name => ({ name, total: totalMap[name] || 0 }))
+                                 .sort((a,b) => b.total - a.total);
+            sorted.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'rank-item';
+                li.innerHTML = `<span class="rank-name">${item.name}</span><span class="rank-num">${item.total}</span>`;
+                rankUl.appendChild(li);
+            });
+        }
+
+        // 渲染历史记录
+        function renderHistory() {
+            const historyUl = document.getElementById('historyList');
+            historyUl.innerHTML = '';
+            if (exchangeHistory.length === 0) {
+                historyUl.innerHTML = '<li>✨ 还没有兑换记录，转动转盘试试吧～</li>';
+                return;
+            }
+            // 显示最近10条
+            const recent = [...exchangeHistory].reverse().slice(0, 10);
+            recent.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = `${item.date} ${item.student} 抽中 ${item.reward}`;
+                historyUl.appendChild(li);
+            });
+        }
+
+        // 转盘抽奖逻辑
+        function spinWheel() {
+            // 需要先选中一名学生（弹出选择框）
+            if (students.length === 0) { alert('没有学生'); return; }
+            // 简单起见，弹出列表让学生选择 (实际课堂中可由老师指定)
+            let studentName = prompt('请输入获得抽奖机会的学生姓名（必须是名单中的）', students[0]);
+            if (!studentName) return;
+            if (!students.includes(studentName)) {
+                alert('姓名不在名单中，请重新选择');
+                return;
+            }
+            // 检查当前日期下该学生是否有至少7朵花
+            const dayRec = flowersByDate[currentDate]?.[studentName];
+            if (!dayRec || dayRec.current < 7) {
+                alert(`${studentName} 在当前日期下不足7朵花 (现有 ${dayRec?.current || 0} 朵)`);
+                return;
+            }
+
+            // 扣除7朵
+            dayRec.current -= 7;
+            // 注意：总累积（total）不变，因为兑换不减少总累积
+
+            // 随机抽取奖励
+            const randomIndex = Math.floor(Math.random() * REWARDS.length);
+            const reward = REWARDS[randomIndex];
+
+            // 记录历史
+            exchangeHistory.push({
+                date: currentDate,
+                student: studentName,
+                reward: reward,
+                timestamp: new Date().toISOString()
+            });
+
+            // 显示结果
+            document.getElementById('spinResult').textContent = `✨ ${reward} ✨`;
+
+            persistToStorage();
+            renderAll();  // 重新渲染左侧花朵数变化
+            renderHistory();
+        }
+
+        function renderAll() {
+            renderDateSelect();
+            renderStudentRows();
+            renderRankList();
+            renderHistory();
+        }
+
+        // 日期操作
+        function addNewDate() {
+            const newDate = prompt('请输入新日期 (YYYY-MM-DD)', '');
+            if (!newDate) return;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) {
+                alert('日期格式应为 YYYY-MM-DD');
+                return;
+            }
+            if (dates.includes(newDate)) {
+                alert('该日期已存在');
+                return;
+            }
+            dates.push(newDate);
+            if (!flowersByDate[newDate]) flowersByDate[newDate] = {};
+            students.forEach(name => {
+                if (!flowersByDate[newDate][name]) flowersByDate[newDate][name] = { current: 0, total: 0 };
+            });
+            currentDate = newDate;
+            persistToStorage();
+            renderAll();
+        }
+
+        function renameCurrentDate() {
+            if (!currentDate) return;
+            const newLabel = prompt('修改当前日期 (YYYY-MM-DD)', currentDate);
+            if (!newLabel || !/^\d{4}-\d{2}-\d{2}$/.test(newLabel)) {
+                alert('格式必须为 YYYY-MM-DD');
+                return;
+            }
+            if (newLabel === currentDate) return;
+            if (dates.includes(newLabel)) {
+                alert('该日期已存在');
+                return;
+            }
+            const idx = dates.indexOf(currentDate);
+            if (idx !== -1) {
+                dates[idx] = newLabel;
+                flowersByDate[newLabel] = flowersByDate[currentDate];
+                delete flowersByDate[currentDate];
+                currentDate = newLabel;
+                persistToStorage();
+                renderAll();
+            }
+        }
+
+        function deleteCurrentDate() {
+            if (dates.length <= 1) {
+                alert('至少保留一个日期');
+                return;
+            }
+            if (!confirm(`确定删除日期 ${currentDate} 吗？该日所有花朵记录将丢失。`)) return;
+            const idx = dates.indexOf(currentDate);
+            if (idx !== -1) {
+                dates.splice(idx, 1);
+                delete flowersByDate[currentDate];
+                currentDate = dates[0];
+                persistToStorage();
+                renderAll();
+            }
+        }
+
+        function addStudentGlobally() {
+            const inp = document.getElementById('newStudentName');
+            const newName = inp.value.trim();
+            if (!newName) { alert('输入姓名'); return; }
+            if (students.includes(newName)) { alert('姓名已存在'); return; }
+            students.push(newName);
+            dates.forEach(date => {
+                if (!flowersByDate[date]) flowersByDate[date] = {};
+                flowersByDate[date][newName] = { current: 0, total: 0 };
+            });
+            inp.value = '';
+            persistToStorage();
+            renderAll();
+        }
+
+        function deleteLastStudent() {
+            if (students.length <= 1) { alert('至少保留一名学生'); return; }
+            const removed = students.pop();
+            dates.forEach(date => {
+                if (flowersByDate[date] && flowersByDate[date][removed]) {
+                    delete flowersByDate[date][removed];
+                }
+            });
+            persistToStorage();
+            renderAll();
+        }
+
+        function saveManually() {
+            persistToStorage();
+            alert('✅ 所有数据已保存');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+            renderAll();
+
+            document.getElementById('addDateBtn').addEventListener('click', addNewDate);
+            document.getElementById('renameDateBtn').addEventListener('click', renameCurrentDate);
+            document.getElementById('deleteDateBtn').addEventListener('click', deleteCurrentDate);
+            document.getElementById('dateSelect').addEventListener('change', (e) => {
+                currentDate = e.target.value;
+                renderAll();
+            });
+
+            document.getElementById('addStudentBtn').addEventListener('click', addStudentGlobally);
+            document.getElementById('deleteSelectedBtn').addEventListener('click', deleteLastStudent);
+            document.getElementById('saveDataBtn').addEventListener('click', saveManually);
+            document.getElementById('newStudentName').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') addStudentGlobally();
+            });
+
+            // 转盘按钮
+            document.getElementById('spinWheelBtn').addEventListener('click', spinWheel);
+        });
+    })();
+</script>
+</body>
+</html>
