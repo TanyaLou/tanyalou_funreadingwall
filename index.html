@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>趣味阅读 · 花花奖励墙 + 快乐转盘宝盒</title>
+    <title>趣味阅读 · 花花奖励墙</title>
     <style>
         * {
             box-sizing: border-box;
@@ -113,13 +113,6 @@
             transform: translateY(5px);
             box-shadow: none;
         }
-        .date-input {
-            font-size: 20px;
-            padding: 8px 15px;
-            border-radius: 50px;
-            border: 2px solid #6f9e4f;
-            background: #f9fff0;
-        }
 
         .horizontal-main {
             display: flex;
@@ -129,7 +122,7 @@
             margin-bottom: 25px;
         }
 
-        /* 左侧个人奖励区（当前日期） */
+        /* 左侧个人奖励区 */
         .left-panel {
             flex: 3;
             min-width: 0;
@@ -260,7 +253,7 @@
             pointer-events: none;
         }
 
-        /* 右侧总累积榜（跨日期汇总） */
+        /* 右侧总累积榜 */
         .right-panel {
             flex: 1.2;
             min-width: 260px;
@@ -279,10 +272,6 @@
             border-bottom: 4px dotted #b1d89b;
             padding-bottom: 12px;
             margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
         }
         .rank-list {
             list-style: none;
@@ -301,6 +290,11 @@
             font-size: 22px;
             font-weight: 500;
             border: 2px solid #96c56b;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .rank-item:hover {
+            background: #c8e2b0;
         }
         .rank-name {
             color: #1a4f1a;
@@ -314,9 +308,11 @@
             font-weight: 700;
             color: #c43d79;
             border: 2px solid #f8accc;
+            min-width: 60px;
+            text-align: center;
         }
 
-        /* ========= 奖励宝盒 + 快乐转盘区域 ========= */
+        /* ========= 奖励宝盒（可编辑，无内联提示） ========= */
         .reward-box {
             background: #fefbe0;
             border-radius: 60px;
@@ -362,7 +358,7 @@
             box-shadow: 0 8px 0 #b1451a;
             color: white;
             font-weight: bold;
-            transition: 0.1s;
+            transition: all 0.2s;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -371,11 +367,15 @@
             transform: translateY(8px);
             box-shadow: none;
         }
-        .spin-btn:disabled {
-            opacity: 0.5;
-            transform: none;
-            pointer-events: none;
+        .spin-btn.spin-animate {
+            animation: spinZoom 0.5s ease 2;
         }
+        @keyframes spinZoom {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.4); background-color: #ffb347; }
+            100% { transform: scale(1); }
+        }
+
         .spin-result {
             font-size: 32px;
             background: white;
@@ -385,7 +385,25 @@
             border: 4px dashed #f0943a;
             font-weight: bold;
             color: #a3490c;
+            transition: all 0.3s;
         }
+        .spin-result.celebrate {
+            animation: resultZoom 0.8s ease, confetti 1s ease;
+        }
+        @keyframes resultZoom {
+            0% { transform: scale(1); background-color: white; }
+            30% { transform: scale(1.5); background-color: #fff2b5; border-color: gold; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); background-color: white; }
+        }
+        @keyframes confetti {
+            0% { box-shadow: 0 0 0 #ffd966, 0 0 0 #ffb3b3; }
+            25% { box-shadow: 10px -10px 20px #ffd966, -10px 10px 20px #ffb3b3; }
+            50% { box-shadow: 15px -15px 30px #ffd966, -15px 15px 30px #ffb3b3, 20px 20px 40px #c5e0b4; }
+            100% { box-shadow: 0 0 0 #ffd966, 0 0 0 #ffb3b3; }
+        }
+
+        /* 可编辑的奖励列表 - 无内联提示 */
         .wheel-items {
             display: flex;
             flex-wrap: wrap;
@@ -402,7 +420,18 @@
             color: #1c551c;
             border: 3px solid #f3a13b;
             box-shadow: 0 3px 0 #7b964b;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            user-select: none;
         }
+        .wheel-tag:hover {
+            transform: scale(1.05);
+            background: #c5e6a8;
+            border-color: #ff8c42;
+        }
+        /* 移除了 ::after 伪元素，不再显示编辑符号 */
+
         .exchange-history {
             background: #fffae9;
             border-radius: 50px;
@@ -429,6 +458,11 @@
             padding: 5px 0;
             border-bottom: 1px dashed #f6b556;
             color: #5e3a18;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        #historyList li:hover {
+            background: #ffddb0;
         }
 
         /* 管理工具条 */
@@ -498,6 +532,25 @@
             font-size: 16px;
             margin-left: 10px;
         }
+
+        /* 全局编辑提示（小字放在最底部） */
+        .global-edit-hint {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 18px;
+            color: #6b4f2a;
+            background: #faf0cf;
+            padding: 8px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            width: auto;
+            border: 2px dotted #c49b63;
+        }
+        .hint-container {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
     </style>
 </head>
 <body>
@@ -508,7 +561,7 @@
         <span class="grass">🌼🌱🌿🐝</span>
     </div>
     <div style="text-align: center;">
-        <div class="header-title">🌸 趣味阅读 · 花花奖励墙(快乐转盘版) 🌸</div>
+        <div class="header-title">🌸 趣味阅读 · 花花奖励墙🌸</div>
     </div>
 
     <!-- 日期栏 -->
@@ -519,9 +572,6 @@
             <button class="date-btn" id="addDateBtn">➕ 新增日期</button>
             <button class="date-btn" id="renameDateBtn">✏️ 修改日期</button>
             <button class="date-btn" id="deleteDateBtn">🗑️ 删除日期</button>
-        </div>
-        <div style="display: flex; gap: 8px; margin-left: auto;">
-            <span style="font-size: 22px; background: #e0f0cc; padding: 5px 18px; border-radius: 40px;">✨ 当前日期专用</span>
         </div>
     </div>
 
@@ -535,10 +585,10 @@
             <div id="studentListContainer" class="student-grid"></div>
         </div>
 
-        <!-- 右侧：总累积榜 -->
+        <!-- 右侧：总累积榜（可双击修改数值） -->
         <div class="right-panel">
             <div class="rank-title">
-                <span>🏆</span> 总累积榜 (所有日期) <span>🏆</span>
+                <span>🏆</span> 总累积榜 <span>🏆</span>
             </div>
             <div id="rankList" class="rank-list"></div>
             <div style="margin-top: 12px; font-size: 18px; text-align: center; background: #dcf0c8; border-radius: 30px; padding: 8px;">
@@ -547,30 +597,21 @@
         </div>
     </div>
 
-    <!-- ========= 奖励宝盒 + 快乐转盘 ========= -->
+    <!-- 奖励宝盒（可编辑，无内联提示） -->
     <div class="reward-box">
         <div class="box-header">
-            <h2>🎁 快乐转盘·奖励宝盒</h2>
+            <h2>🎁 奖励宝盒</h2>
             <div class="spin-panel">
                 <button class="spin-btn" id="spinWheelBtn" title="消耗7朵小花，转动一次">🎲</button>
                 <span class="spin-result" id="spinResult">等待转动……</span>
             </div>
         </div>
-        <div class="wheel-items">
-            <span class="wheel-tag">🎵 点播一首歌</span>
-            <span class="wheel-tag">🎬 点播动画短片</span>
-            <span class="wheel-tag">😂 搞笑一分钟</span>
-            <span class="wheel-tag">👑 荣誉小班长</span>
-            <span class="wheel-tag">🏅 专属称号</span>
-            <span class="wheel-tag">🤝 老师的小助手</span>
-            <span class="wheel-tag">🖼️ 课堂壁纸选择权</span>
-            <span class="wheel-tag">📢 朗读小明星</span>
-            <span class="wheel-tag">🎨 小小画家</span>
-            <span class="wheel-tag">🔍 点播趣味知识</span>
-            <span class="wheel-tag">🌟 请你夸夸我</span>
+        <div class="wheel-items" id="rewardTagsContainer">
+            <!-- 动态生成奖励标签 -->
         </div>
+        <!-- 没有内联提示 -->
         <div class="exchange-history">
-            <div class="history-title">📋 最近兑换记录</div>
+            <div class="history-title">📋 最近兑换记录 </div>
             <ul id="historyList">
                 <li>✨ 等待兑换……</li>
             </ul>
@@ -583,9 +624,15 @@
             <input type="text" id="newStudentName" placeholder="新同学名字" value="">
             <button id="addStudentBtn">➕ 添加</button>
             <button id="deleteSelectedBtn">✖️ 删除最后</button>
-            <span class="note">(双击名字可编辑, 全局生效)</span>
         </div>
         <button class="save-btn" id="saveDataBtn">💾 保存全部</button>
+    </div>
+
+    <!-- 全局编辑提示（小字放在最底部） -->
+    <div class="hint-container">
+        <div class="global-edit-hint">
+            ✏️ 双击可修改/删除 · 空白处双击可添加
+        </div>
     </div>
 
     <div class="decor-bottom decor">
@@ -597,8 +644,8 @@
 
 <script>
     (function() {
-        // ----- 固定奖励项目（11项，包含“请你夸夸我”）-----
-        const REWARDS = [
+        // 默认奖励项目（可编辑）
+        const DEFAULT_REWARDS = [
             "🎵 点播一首歌",
             "🎬 点播动画短片",
             "😂 搞笑一分钟",
@@ -619,18 +666,18 @@
             "陈晓涵", "杜晨淼", "孟彩熙"
         ];
 
-        // 全局数据结构
+        // 全局数据
         let students = [...DEFAULT_NAMES];
         let dates = [];
         let flowersByDate = {};   // date -> { 学生名: {current, total} }
-        // 新增：兑换历史记录 (按日期 + 学生 + 奖励)
         let exchangeHistory = [];  // 数组元素 { date, student, reward, timestamp }
+        let rewards = [];          // 可编辑的奖励列表
 
         let currentDate = null;
 
-        // ----- 初始化加载 -----
+        // 加载数据
         function loadFromStorage() {
-            const stored = localStorage.getItem('flowerRewardWallWheel');
+            const stored = localStorage.getItem('flowerRewardWallSimpleEdit');
             if (stored) {
                 try {
                     const data = JSON.parse(stored);
@@ -638,7 +685,12 @@
                     if (data.dates) dates = data.dates;
                     if (data.flowersByDate) flowersByDate = data.flowersByDate;
                     if (data.exchangeHistory) exchangeHistory = data.exchangeHistory;
+                    if (data.rewards) rewards = data.rewards;
                 } catch (e) {}
+            }
+            // 如果rewards为空，使用默认
+            if (!rewards || rewards.length === 0) {
+                rewards = [...DEFAULT_REWARDS];
             }
             if (dates.length === 0) {
                 const today = new Date().toISOString().slice(0,10);
@@ -663,9 +715,10 @@
                 students,
                 dates,
                 flowersByDate,
-                exchangeHistory
+                exchangeHistory,
+                rewards
             };
-            localStorage.setItem('flowerRewardWallWheel', JSON.stringify(data));
+            localStorage.setItem('flowerRewardWallSimpleEdit', JSON.stringify(data));
         }
 
         function getCurrentDayRecords() {
@@ -740,7 +793,6 @@
                                 delete day[oldName];
                             }
                         });
-                        // 历史记录中的名字也要改（简单起见，保留原名不修改，但影响不大）
                         persistToStorage();
                         renderAll();
                     } else if (newName && newName.trim() !== '') {
@@ -800,8 +852,6 @@
                 badgeDiv.appendChild(iconSpan);
                 badgeDiv.appendChild(countSpan);
 
-                // 兑换按钮（原来就有，但我们现在保留它，用于“兑换7朵”的原有逻辑，但也可以与转盘共存）
-                // 为了不冲突，保留“兑换”按钮，但老师可引导学生用转盘抽奖。
                 const exchangeDiv = document.createElement('div');
                 exchangeDiv.className = 'exchange-area';
                 const exchangeBtn = document.createElement('button');
@@ -810,7 +860,6 @@
                 exchangeBtn.disabled = currentFlowers < 7;
                 exchangeBtn.addEventListener('click', () => {
                     if (currentFlowers >= 7) {
-                        // 注意：原有的兑换只是减少花朵，没有奖励，我们也可以将其关联到转盘？但为了保留原始功能，暂时保留，建议老师用转盘
                         if(confirm('是否直接消耗7朵花（无奖励）？建议使用“快乐转盘”抽取奖励')) {
                             const day = flowersByDate[currentDate];
                             day[name].current -= 7;
@@ -833,7 +882,7 @@
             });
         }
 
-        // 渲染总累积榜
+        // 渲染总累积榜（可双击修改）
         function renderRankList() {
             const rankUl = document.getElementById('rankList');
             rankUl.innerHTML = '';
@@ -844,54 +893,150 @@
                 const li = document.createElement('li');
                 li.className = 'rank-item';
                 li.innerHTML = `<span class="rank-name">${item.name}</span><span class="rank-num">${item.total}</span>`;
+                // 双击修改累积值（用于测试）
+                li.addEventListener('dblclick', (e) => {
+                    e.stopPropagation();
+                    const newTotal = prompt(`修改 ${item.name} 的总累积榜数值`, item.total);
+                    if (newTotal !== null && !isNaN(parseInt(newTotal))) {
+                        const delta = parseInt(newTotal) - item.total;
+                        if (delta !== 0) {
+                            const day = flowersByDate[currentDate];
+                            if (day && day[item.name]) {
+                                day[item.name].total += delta;
+                            } else {
+                                if (!flowersByDate[currentDate]) flowersByDate[currentDate] = {};
+                                if (!flowersByDate[currentDate][item.name]) 
+                                    flowersByDate[currentDate][item.name] = { current: 0, total: 0 };
+                                flowersByDate[currentDate][item.name].total += delta;
+                            }
+                            persistToStorage();
+                            renderAll();
+                        }
+                    }
+                });
                 rankUl.appendChild(li);
             });
         }
 
-        // 渲染历史记录
+        // 渲染可编辑的奖励标签（无内联提示）
+        function renderRewardTags() {
+            const container = document.getElementById('rewardTagsContainer');
+            container.innerHTML = '';
+            rewards.forEach((reward, index) => {
+                const tag = document.createElement('span');
+                tag.className = 'wheel-tag';
+                tag.textContent = reward;
+                // 双击修改/删除
+                tag.addEventListener('dblclick', (e) => {
+                    e.stopPropagation();
+                    const action = prompt(`编辑奖励：\n1-修改\n2-删除\n3-取消`, '1');
+                    if (action === '1') {
+                        const newReward = prompt('输入新的奖励内容', reward);
+                        if (newReward && newReward.trim() !== '') {
+                            rewards[index] = newReward.trim();
+                            persistToStorage();
+                            renderAll();
+                        }
+                    } else if (action === '2') {
+                        if (confirm(`确定删除奖励 "${reward}" 吗？`)) {
+                            rewards.splice(index, 1);
+                            persistToStorage();
+                            renderAll();
+                        }
+                    }
+                });
+                container.appendChild(tag);
+            });
+            // 添加一个隐形的“添加”占位符，双击空白区域添加
+            container.addEventListener('dblclick', (e) => {
+                if (e.target === container) {
+                    const newReward = prompt('输入新奖励内容（如 "🎮 游戏时间"）');
+                    if (newReward && newReward.trim() !== '') {
+                        rewards.push(newReward.trim());
+                        persistToStorage();
+                        renderAll();
+                    }
+                }
+            });
+        }
+
+        // 渲染历史记录（可双击修改）
         function renderHistory() {
             const historyUl = document.getElementById('historyList');
             historyUl.innerHTML = '';
             if (exchangeHistory.length === 0) {
-                historyUl.innerHTML = '<li>✨ 还没有兑换记录，转动转盘试试吧～</li>';
+                const li = document.createElement('li');
+                li.textContent = '✨ 还没有兑换记录，双击可添加测试记录';
+                li.addEventListener('dblclick', addTestHistory);
+                historyUl.appendChild(li);
                 return;
             }
-            // 显示最近10条
             const recent = [...exchangeHistory].reverse().slice(0, 10);
-            recent.forEach(item => {
+            recent.forEach((item, index) => {
                 const li = document.createElement('li');
                 li.textContent = `${item.date} ${item.student} 抽中 ${item.reward}`;
+                li.addEventListener('dblclick', (e) => {
+                    e.stopPropagation();
+                    const action = prompt('输入 1-修改此条, 2-删除, 其他取消', '1');
+                    if (action === '1') {
+                        const newReward = prompt('输入新的奖励内容', item.reward);
+                        if (newReward) {
+                            exchangeHistory[exchangeHistory.length - 1 - index].reward = newReward;
+                            persistToStorage();
+                            renderAll();
+                        }
+                    } else if (action === '2') {
+                        if (confirm('确定删除这条记录？')) {
+                            exchangeHistory.splice(exchangeHistory.length - 1 - index, 1);
+                            persistToStorage();
+                            renderAll();
+                        }
+                    }
+                });
                 historyUl.appendChild(li);
             });
         }
 
-        // 转盘抽奖逻辑
+        function addTestHistory() {
+            if (students.length === 0) return;
+            const randomStudent = students[Math.floor(Math.random() * students.length)];
+            const randomReward = rewards.length > 0 ? rewards[Math.floor(Math.random() * rewards.length)] : "测试奖励";
+            exchangeHistory.push({
+                date: currentDate,
+                student: randomStudent,
+                reward: randomReward,
+                timestamp: new Date().toISOString()
+            });
+            persistToStorage();
+            renderAll();
+        }
+
+        // 转盘抽奖
         function spinWheel() {
-            // 需要先选中一名学生（弹出选择框）
             if (students.length === 0) { alert('没有学生'); return; }
-            // 简单起见，弹出列表让学生选择 (实际课堂中可由老师指定)
-            let studentName = prompt('请输入获得抽奖机会的学生姓名（必须是名单中的）', students[0]);
+            if (rewards.length === 0) { alert('奖励宝盒是空的，请先添加奖励！'); return; }
+            
+            const btn = document.getElementById('spinWheelBtn');
+            btn.classList.add('spin-animate');
+            setTimeout(() => btn.classList.remove('spin-animate'), 1000);
+
+            let studentName = prompt('请输入获得抽奖机会的学生姓名', students[0]);
             if (!studentName) return;
             if (!students.includes(studentName)) {
-                alert('姓名不在名单中，请重新选择');
+                alert('姓名不在名单中');
                 return;
             }
-            // 检查当前日期下该学生是否有至少7朵花
             const dayRec = flowersByDate[currentDate]?.[studentName];
             if (!dayRec || dayRec.current < 7) {
-                alert(`${studentName} 在当前日期下不足7朵花 (现有 ${dayRec?.current || 0} 朵)`);
+                alert(`${studentName} 当前不足7朵花 (现有 ${dayRec?.current || 0} 朵)`);
                 return;
             }
 
-            // 扣除7朵
             dayRec.current -= 7;
-            // 注意：总累积（total）不变，因为兑换不减少总累积
 
-            // 随机抽取奖励
-            const randomIndex = Math.floor(Math.random() * REWARDS.length);
-            const reward = REWARDS[randomIndex];
+            const randomIndex = Math.floor(Math.random() * rewards.length);
+            const reward = rewards[randomIndex];
 
-            // 记录历史
             exchangeHistory.push({
                 date: currentDate,
                 student: studentName,
@@ -899,18 +1044,20 @@
                 timestamp: new Date().toISOString()
             });
 
-            // 显示结果
-            document.getElementById('spinResult').textContent = `✨ ${reward} ✨`;
+            const resultSpan = document.getElementById('spinResult');
+            resultSpan.textContent = `✨ ${reward} ✨`;
+            resultSpan.classList.add('celebrate');
+            setTimeout(() => resultSpan.classList.remove('celebrate'), 1500);
 
             persistToStorage();
-            renderAll();  // 重新渲染左侧花朵数变化
-            renderHistory();
+            renderAll();
         }
 
         function renderAll() {
             renderDateSelect();
             renderStudentRows();
             renderRankList();
+            renderRewardTags();
             renderHistory();
         }
 
@@ -1026,7 +1173,6 @@
                 if (e.key === 'Enter') addStudentGlobally();
             });
 
-            // 转盘按钮
             document.getElementById('spinWheelBtn').addEventListener('click', spinWheel);
         });
     })();
