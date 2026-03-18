@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>趣味阅读 · 花花奖励墙(特效完整版)</title>
+    <title>趣味阅读 · 花花奖励墙(兑换移至累积榜)</title>
     <style>
         * {
             box-sizing: border-box;
@@ -126,7 +126,7 @@
             padding: 20px;
             border: 4px solid #90c290;
             max-height: 1200px;
-            overflow-y: auto; /* 左侧可以有滚动条，内容多时显示 */
+            overflow-y: auto;
         }
 
         .student-grid {
@@ -214,35 +214,12 @@
             box-shadow: 0 3px 0 #c78888;
         }
 
+        /* 移除原有的兑换区域样式 */
         .exchange-area {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-left: auto;
-        }
-        .exchange-btn {
-            background: #feda7a;
-            border: none;
-            border-radius: 40px;
-            padding: 8px 20px;
-            font-size: 18px;
-            font-weight: bold;
-            color: #4d3b1a;
-            box-shadow: 0 5px 0 #cbae63;
-            cursor: pointer;
-            border: 1px solid #f5b83d;
-            white-space: nowrap;
-        }
-        .exchange-btn:active {
-            transform: translateY(5px);
-            box-shadow: none;
-        }
-        .exchange-btn:disabled {
-            opacity: 0.3;
-            pointer-events: none;
+            display: none; /* 隐藏原来的兑换按钮区域 */
         }
 
-        /* ========= 右侧总累积榜 - 只有当内容超过左侧高度时才显示滚动条 ========= */
+        /* ========= 右侧总累积榜 ========= */
         .right-panel {
             flex: 1.2;
             min-width: 260px;
@@ -252,7 +229,7 @@
             border: 4px solid #7fb07f;
             display: flex;
             flex-direction: column;
-            height: 1200px; /* 与左侧保持一致高度 */
+            height: 1200px;
         }
         .rank-title {
             font-size: 32px;
@@ -265,12 +242,11 @@
         }
         .rank-list {
             list-style: none;
-            overflow-y: auto; /* 只有当内容超过容器高度时才显示滚动条 */
+            overflow-y: auto;
             flex: 1;
             padding-right: 8px;
             min-height: 0;
         }
-        /* 美化滚动条 - 只有当需要时才会显示 */
         .rank-list::-webkit-scrollbar {
             width: 8px;
         }
@@ -292,15 +268,21 @@
             margin-bottom: 8px;
             font-size: 22px;
             border: 2px solid #96c56b;
-            cursor: pointer;
         }
         .rank-item:hover {
             background: #c8e2b0;
         }
+        .rank-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
         .rank-name {
             color: #1a4f1a;
-            max-width: 150px;
+            max-width: 120px;
             word-break: break-word;
+            font-weight: 600;
         }
         .rank-num {
             background: white;
@@ -311,6 +293,29 @@
             border: 2px solid #f8accc;
             min-width: 60px;
             text-align: center;
+        }
+        .rank-exchange-btn {
+            background: #feda7a;
+            border: none;
+            border-radius: 40px;
+            padding: 6px 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #4d3b1a;
+            box-shadow: 0 4px 0 #cbae63;
+            cursor: pointer;
+            border: 1px solid #f5b83d;
+            white-space: nowrap;
+            margin-left: 8px;
+            transition: all 0.1s;
+        }
+        .rank-exchange-btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+        .rank-exchange-btn:disabled {
+            opacity: 0.3;
+            pointer-events: none;
         }
 
         /* 奖励宝盒 */
@@ -367,9 +372,8 @@
             transform: translateY(8px);
             box-shadow: none;
         }
-        /* 筛子放大转动特效 */
         .spin-btn.spin-animate {
-            animation: spinZoom 0.5s ease 6; /* 持续约3秒 */
+            animation: spinZoom 0.5s ease 6;
         }
         @keyframes spinZoom {
             0% { transform: scale(1) rotate(0deg); }
@@ -388,9 +392,8 @@
             color: #a3490c;
             transition: all 0.3s;
         }
-        /* 结果放大特效 + 彩带欢呼 */
         .spin-result.celebrate {
-            animation: resultZoom 0.8s ease 4, confetti 3s ease; /* 持续3-4秒 */
+            animation: resultZoom 0.8s ease 4, confetti 3s ease;
         }
         @keyframes resultZoom {
             0% { transform: scale(1); background-color: white; }
@@ -430,9 +433,8 @@
             transform: scale(1.05);
             background: #c5e6a8;
         }
-        /* 被选中的奖励放大特效 */
         .wheel-tag.winner-highlight {
-            animation: winnerPop 3s ease; /* 持续3秒 */
+            animation: winnerPop 3s ease;
             background-color: gold;
             border-color: orange;
             color: #a13000;
@@ -554,7 +556,7 @@
             width: 100%;
         }
 
-        /* 声效视觉反馈 - 模拟欢呼、鼓掌、撒彩带 */
+        /* 声效视觉反馈 */
         .sound-wave {
             position: fixed;
             top: 0;
@@ -575,7 +577,6 @@
             100% { opacity: 0; transform: scale(1); }
         }
 
-        /* 额外彩带粒子效果 */
         .confetti-particle {
             position: fixed;
             width: 10px;
@@ -624,14 +625,14 @@
             <div id="studentListContainer" class="student-grid"></div>
         </div>
 
-        <!-- 右侧：总累积榜 - 只有当内容超过左侧高度时才显示滚动条 -->
+        <!-- 右侧：总累积榜 - 新增兑换按钮 -->
         <div class="right-panel">
             <div class="rank-title">
-                <span>🏆</span> 总累积榜 <span>🏆</span>
+                <span>🏆</span> 总累积榜 (点击🎁兑换) <span>🏆</span>
             </div>
             <div id="rankList" class="rank-list"></div>
             <div style="margin-top: 12px; font-size: 18px; text-align: center; background: #dcf0c8; border-radius: 30px; padding: 8px;">
-                ⭐ 兑换仅扣当日,总累积不变 ⭐
+                ⭐ 兑换扣除总累积，不影响当日花朵 ⭐
             </div>
         </div>
     </div>
@@ -711,7 +712,7 @@
         let currentDate = null;
 
         function loadFromStorage() {
-            const stored = localStorage.getItem('flowerRewardWallFinalV2');
+            const stored = localStorage.getItem('flowerRewardWallRankExchange');
             if (stored) {
                 try {
                     const data = JSON.parse(stored);
@@ -751,7 +752,7 @@
                 exchangeHistory,
                 rewards
             };
-            localStorage.setItem('flowerRewardWallFinalV2', JSON.stringify(data));
+            localStorage.setItem('flowerRewardWallRankExchange', JSON.stringify(data));
         }
 
         function getCurrentDayRecords() {
@@ -882,20 +883,8 @@
                 badgeDiv.appendChild(iconSpan);
                 badgeDiv.appendChild(countSpan);
 
-                const exchangeDiv = document.createElement('div');
-                exchangeDiv.className = 'exchange-area';
-                const exchangeBtn = document.createElement('button');
-                exchangeBtn.className = 'exchange-btn';
-                exchangeBtn.textContent = '兑换 7朵';
-                exchangeBtn.disabled = currentFlowers < 7;
-                exchangeBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    if (currentFlowers >= 7) {
-                        spinWheelWithStudent(name);
-                    }
-                });
-
-                exchangeDiv.appendChild(exchangeBtn);
+                // 注意：原来的兑换按钮区域被隐藏了（通过CSS）
+                // 不再添加兑换按钮
 
                 controlsDiv.appendChild(plusBtn);
                 controlsDiv.appendChild(minusBtn);
@@ -903,42 +892,129 @@
 
                 row.appendChild(nameSpan);
                 row.appendChild(controlsDiv);
-                row.appendChild(exchangeDiv);
+                // 不再添加exchangeDiv
                 container.appendChild(row);
             });
         }
 
-        // 渲染总累积榜
+        // 渲染总累积榜 - 新增兑换按钮
         function renderRankList() {
             const rankUl = document.getElementById('rankList');
             rankUl.innerHTML = '';
             const totalMap = computeTotalAccumulation();
             const sorted = students.map(name => ({ name, total: totalMap[name] || 0 }))
                                  .sort((a,b) => b.total - a.total);
+            
             sorted.forEach(item => {
                 const li = document.createElement('li');
                 li.className = 'rank-item';
-                li.innerHTML = `<span class="rank-name">${item.name}</span><span class="rank-num">${item.total}</span>`;
-                li.addEventListener('dblclick', (e) => {
+                
+                // 左侧：名字和数字
+                const leftDiv = document.createElement('div');
+                leftDiv.className = 'rank-left';
+                
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'rank-name';
+                nameSpan.textContent = item.name;
+                
+                const numSpan = document.createElement('span');
+                numSpan.className = 'rank-num';
+                numSpan.textContent = item.total;
+                
+                leftDiv.appendChild(nameSpan);
+                leftDiv.appendChild(numSpan);
+                
+                // 右侧：兑换按钮
+                const exchangeBtn = document.createElement('button');
+                exchangeBtn.className = 'rank-exchange-btn';
+                exchangeBtn.textContent = '🎁 兑换';
+                exchangeBtn.disabled = item.total < 7;
+                
+                // 兑换逻辑：基于总累积数，扣除总累积数
+                exchangeBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    const newTotal = prompt(`修改 ${item.name} 的总累积榜数值`, item.total);
-                    if (newTotal !== null && !isNaN(parseInt(newTotal))) {
-                        const delta = parseInt(newTotal) - item.total;
-                        if (delta !== 0) {
-                            const day = flowersByDate[currentDate];
-                            if (day && day[item.name]) {
-                                day[item.name].total += delta;
-                            } else {
-                                if (!flowersByDate[currentDate]) flowersByDate[currentDate] = {};
-                                if (!flowersByDate[currentDate][item.name]) 
-                                    flowersByDate[currentDate][item.name] = { current: 0, total: 0 };
-                                flowersByDate[currentDate][item.name].total += delta;
+                    
+                    // 检查总累积数是否足够
+                    if (item.total < 7) {
+                        alert(`${item.name} 的总累积花朵不足7朵 (现有 ${item.total} 朵)`);
+                        return;
+                    }
+                    
+                    // 扣除总累积数中的7朵花
+                    // 需要从所有日期的total中扣除，这里简单起见，从当前日期的total中扣除
+                    // 但如果当前日期不足，需要从其他日期扣除？为了简化，我们统一从当前日期扣除
+                    // 如果当前日期的total不足，再从其他日期找？这样太复杂
+                    
+                    // 简化方案：从当前日期的total中扣除，如果不够，提示无法扣除
+                    const dayRec = flowersByDate[currentDate]?.[item.name];
+                    if (dayRec && dayRec.total >= 7) {
+                        // 当前日期足够，直接从当前日期扣除
+                        dayRec.total -= 7;
+                    } else {
+                        // 当前日期不足，需要从其他日期查找扣除
+                        // 遍历所有日期，找到有足够total的日期进行扣除
+                        let remainingToDeduct = 7;
+                        for (let date of dates) {
+                            if (remainingToDeduct <= 0) break;
+                            const rec = flowersByDate[date]?.[item.name];
+                            if (rec && rec.total > 0) {
+                                const deductAmount = Math.min(rec.total, remainingToDeduct);
+                                rec.total -= deductAmount;
+                                remainingToDeduct -= deductAmount;
                             }
-                            persistToStorage();
-                            renderAll();
+                        }
+                        
+                        if (remainingToDeduct > 0) {
+                            alert('扣除失败，无法从各日期中找到足够的总累积数');
+                            return;
                         }
                     }
+                    
+                    // 随机抽取奖励
+                    const randomIndex = Math.floor(Math.random() * rewards.length);
+                    const reward = rewards[randomIndex];
+
+                    // 记录历史
+                    exchangeHistory.push({
+                        date: currentDate,
+                        student: item.name,
+                        reward: reward,
+                        timestamp: new Date().toISOString()
+                    });
+
+                    // 筛子放大转动特效
+                    const btn = document.getElementById('spinWheelBtn');
+                    btn.classList.add('spin-animate');
+                    
+                    // 结果放大特效 + 彩带
+                    const resultSpan = document.getElementById('spinResult');
+                    resultSpan.textContent = `✨ ${reward} ✨`;
+                    resultSpan.classList.add('celebrate');
+
+                    // 被选中的奖励放大特效
+                    highlightReward(reward);
+                    
+                    // 播放真实声效
+                    playRealSound();
+                    
+                    // 声效视觉反馈
+                    playSoundEffect();
+
+                    // 3.5秒后移除动画
+                    setTimeout(() => {
+                        btn.classList.remove('spin-animate');
+                        resultSpan.classList.remove('celebrate');
+                        setTimeout(() => {
+                            document.querySelectorAll('.wheel-tag').forEach(t => t.classList.remove('winner-highlight'));
+                        }, 500);
+                    }, 3500);
+
+                    persistToStorage();
+                    renderAll();
                 });
+                
+                li.appendChild(leftDiv);
+                li.appendChild(exchangeBtn);
                 rankUl.appendChild(li);
             });
         }
@@ -1034,14 +1110,84 @@
             renderAll();
         }
 
+        // ========= 真实声效 =========
+        function playRealSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const now = audioCtx.currentTime;
+                
+                // 主欢呼声
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(800, now + 0.2);
+                osc.frequency.exponentialRampToValueAtTime(600, now + 0.4);
+                osc.frequency.exponentialRampToValueAtTime(1000, now + 0.6);
+                
+                gainNode.gain.setValueAtTime(0.1, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+                
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                osc.start(now);
+                osc.stop(now + 0.8);
+                
+                // 彩带声
+                for (let i = 0; i < 5; i++) {
+                    const osc2 = audioCtx.createOscillator();
+                    const gain2 = audioCtx.createGain();
+                    
+                    osc2.type = 'sine';
+                    osc2.frequency.setValueAtTime(600 + i * 200, now + 0.2 + i * 0.1);
+                    
+                    gain2.gain.setValueAtTime(0.05, now + 0.2 + i * 0.1);
+                    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.3 + i * 0.1);
+                    
+                    osc2.connect(gain2);
+                    gain2.connect(audioCtx.destination);
+                    
+                    osc2.start(now + 0.2 + i * 0.1);
+                    osc2.stop(now + 0.3 + i * 0.1);
+                }
+                
+                // 鼓掌声
+                for (let j = 0; j < 8; j++) {
+                    const bufferSize = 4096;
+                    const noiseNode = audioCtx.createScriptProcessor(bufferSize, 1, 1);
+                    const gainNoise = audioCtx.createGain();
+                    
+                    noiseNode.onaudioprocess = function(e) {
+                        const output = e.outputBuffer.getChannelData(0);
+                        for (let i = 0; i < bufferSize; i++) {
+                            output[i] = Math.random() * 2 - 1;
+                        }
+                    };
+                    
+                    gainNoise.gain.setValueAtTime(0.02, now + 0.1 + j * 0.1);
+                    gainNoise.gain.exponentialRampToValueAtTime(0.001, now + 0.2 + j * 0.1);
+                    
+                    noiseNode.connect(gainNoise);
+                    gainNoise.connect(audioCtx.destination);
+                    
+                    setTimeout(() => {
+                        noiseNode.disconnect();
+                        gainNoise.disconnect();
+                    }, (now + 0.3 + j * 0.1) * 1000);
+                }
+            } catch (e) {
+                console.log('音频不支持:', e);
+            }
+        }
+
         // 声效视觉反馈
         function playSoundEffect() {
-            // 主光波效果
             const wave = document.createElement('div');
             wave.className = 'sound-wave';
             document.body.appendChild(wave);
             
-            // 额外彩带粒子
             for (let i = 0; i < 20; i++) {
                 setTimeout(() => {
                     const particle = document.createElement('div');
@@ -1070,63 +1216,15 @@
             });
         }
 
+        // 保留spinWheelWithStudent函数，但不再使用（由兑换按钮直接调用逻辑）
+        // 为了兼容性，保留空函数
         function spinWheelWithStudent(studentName) {
-            if (!studentName) {
-                studentName = prompt('请输入获得抽奖机会的学生姓名', students[0]);
-            }
-            if (!studentName) return;
-            if (!students.includes(studentName)) {
-                alert('姓名不在名单中');
-                return;
-            }
-            const dayRec = flowersByDate[currentDate]?.[studentName];
-            if (!dayRec || dayRec.current < 7) {
-                alert(`${studentName} 当前不足7朵花 (现有 ${dayRec?.current || 0} 朵)`);
-                return;
-            }
-
-            dayRec.current -= 7;
-
-            const randomIndex = Math.floor(Math.random() * rewards.length);
-            const reward = rewards[randomIndex];
-
-            exchangeHistory.push({
-                date: currentDate,
-                student: studentName,
-                reward: reward,
-                timestamp: new Date().toISOString()
-            });
-
-            // 筛子放大转动特效
-            const btn = document.getElementById('spinWheelBtn');
-            btn.classList.add('spin-animate');
-            
-            // 结果放大特效 + 彩带
-            const resultSpan = document.getElementById('spinResult');
-            resultSpan.textContent = `✨ ${reward} ✨`;
-            resultSpan.classList.add('celebrate');
-
-            // 被选中的奖励放大特效
-            highlightReward(reward);
-            
-            // 声效视觉反馈
-            playSoundEffect();
-
-            // 3.5秒后移除动画
-            setTimeout(() => {
-                btn.classList.remove('spin-animate');
-                resultSpan.classList.remove('celebrate');
-                setTimeout(() => {
-                    document.querySelectorAll('.wheel-tag').forEach(t => t.classList.remove('winner-highlight'));
-                }, 500);
-            }, 3500);
-
-            persistToStorage();
-            renderAll();
+            // 这个函数不再使用，兑换逻辑直接在renderRankList中实现
         }
 
         function spinWheel() {
-            spinWheelWithStudent(null);
+            // 这个函数也不再使用
+            alert('请点击总累积榜中的兑换按钮进行抽奖');
         }
 
         function renderAll() {
@@ -1248,6 +1346,7 @@
                 if (e.key === 'Enter') addStudentGlobally();
             });
 
+            // 原来的转盘按钮现在提示点击累积榜兑换
             document.getElementById('spinWheelBtn').addEventListener('click', spinWheel);
         });
     })();
