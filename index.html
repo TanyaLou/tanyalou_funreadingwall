@@ -1453,6 +1453,16 @@
             };
         }
 
+        function cloudErrorText(e) {
+            const m = String((e && e.message) || e);
+            if (m.indexOf('401') !== -1) return '令牌无效';
+            if (m.indexOf('403') !== -1) return '权限不足';
+            if (m.indexOf('404') !== -1) return '仓库不可见';
+            if (m.indexOf('409') !== -1) return '版本冲突';
+            if (m.indexOf('Failed to fetch') !== -1) return '网络不通';
+            return m.slice(0, 24);
+        }
+
         async function cloudSave() {
             if (!cloudReady()) { setCloudStatus('☁️ 未配置令牌', 'error'); return false; }
             if (cloudBusy) { cloudPending = true; return false; }
@@ -1477,7 +1487,7 @@
                 setCloudStatus('☁️ 已同步 ' + new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }));
                 return true;
             } catch (e) {
-                setCloudStatus('☁️ 同步失败（点此重试）', 'error');
+                setCloudStatus('☁️ 写入失败：' + cloudErrorText(e) + '（点此重试）', 'error');
                 return false;
             } finally {
                 cloudBusy = false;
@@ -1541,7 +1551,7 @@
                     if (rosterMigrated || rewardsMigrated) cloudSave();
                 }
             } catch (e) {
-                setCloudStatus('☁️ 读取失败（点此重试）', 'error');
+                setCloudStatus('☁️ 读取失败：' + cloudErrorText(e) + '（点此重试）', 'error');
             }
         }
 
