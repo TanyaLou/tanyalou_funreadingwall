@@ -1519,15 +1519,25 @@
         }
 
         function setupCloudToken() {
-            const input = window.prompt(
-                '请输入 GitHub 私人访问令牌（Fine-grained token，仅授权 ' +
+            const hasToken = !!cloudToken();
+            const message = '请输入 GitHub 私人访问令牌（Fine-grained token，仅授权 ' +
                 (CLOUD_CFG.repo || '私有数据仓库') + ' 的 Contents 读写权限）。\n\n' +
-                '令牌只保存在这台电脑的浏览器里，不会写入网页文件。',
-                cloudToken() ? '已配置，直接确定可重新输入' : ''
-            );
+                '令牌只保存在这台电脑的浏览器里，不会写入网页文件。\n\n' +
+                (hasToken
+                    ? '当前已有一个令牌。粘贴新令牌可替换；直接确定可重试同步；输入 clear 可取消云存档。'
+                    : '粘贴令牌后确定即可启用自动备份。');
+            const input = window.prompt(message, '');
             if (input === null) return;
             const value = input.trim();
-            if (!value || value.indexOf('已配置') === 0) return;
+            if (!value) {
+                if (hasToken) cloudLoad();
+                return;
+            }
+            if (value.toLowerCase() === 'clear') {
+                try { localStorage.removeItem(CLOUD_TOKEN_KEY); } catch (e) {}
+                setCloudStatus('☁️ 点此设置令牌', 'error');
+                return;
+            }
             try {
                 localStorage.setItem(CLOUD_TOKEN_KEY, value);
             } catch (e) {
@@ -1539,8 +1549,7 @@
         }
 
         function onCloudStatusClick() {
-            if (!cloudToken()) setupCloudToken();
-            else cloudLoad();
+            setupCloudToken();
         }
 
         window.addEventListener('DOMContentLoaded', () => {
