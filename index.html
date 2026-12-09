@@ -1468,15 +1468,32 @@ window.FLOWER_WALL_CLOUD = {
             if (m.indexOf('404') !== -1) return '仓库不可见';
             if (m.indexOf('409') !== -1) return '版本冲突';
             if (m.indexOf('Failed to fetch') !== -1) return '网络不通';
-            return m.slice(0, 24);
+            return m.slice(0, 60);
         }
 
-        async function cloudSave() {
+        async function githubErrorDetail(res) {
+            try {
+                const j = await res.json();
+                return j && j.message ? ' ' + String(j.message).slice(0, 70) : '';
+            } catch (e) { return ''; }
+        }
+
+        async function refreshCloudSha() {
+            const url = cloudApiUrl() + '?ref=' + encodeURIComponent(CLOUD_CFG.branch || 'main') + '&t=' + Date.now();
+            const res = await fetch(url, { headers: cloudHeaders() });
+            if (res.status === 404) { cloudSha = null; return; }
+            if (!res.ok) throw new Error('HTTP ' + res.status + await githubErrorDetail(res));
+            const json = await res.json();
+            cloudSha = (json.content && json.content.sha) || null;
+        }
+
+        async function cloudSave(retried) {
             if (!cloudReady()) { setCloudStatus('☁️ 未配置令牌', 'error'); return false; }
-            if (cloudBusy) { cloudPending = true; return false; }
+            if (cloudBusy && !retried) { cloudPending = true; return false; }
             cloudBusy = true;
             setCloudStatus('☁️ 同步中…', 'syncing');
             try {
+                if (!cloudSha) await refreshCloudSha();
                 const snapshot = collectCloudData();
                 const body = {
                     message: '自动备份奖励墙数据 ' + new Date().toLocaleString('zh-CN'),
@@ -1489,7 +1506,15 @@ window.FLOWER_WALL_CLOUD = {
                     headers: cloudHeaders(),
                     body: JSON.stringify(body)
                 });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
+                if (!res.ok) {
+                    const detail = await githubErrorDetail(res);
+                    if ((res.status === 409 || res.status === 422) && !retried) {
+                        cloudSha = null;
+                        await refreshCloudSha();
+                        return await cloudSave(true);
+                    }
+                    throw new Error('HTTP ' + res.status + detail);
+                }
                 const json = await res.json();
                 if (json.content && json.content.sha) cloudSha = json.content.sha;
                 setCloudStatus('☁️ 已同步 ' + new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }));
@@ -1519,7 +1544,7 @@ window.FLOWER_WALL_CLOUD = {
                     await cloudSave();
                     return;
                 }
-                if (!res.ok) throw new Error('HTTP ' + res.status);
+                if (!res.ok) throw new Error('HTTP ' + res.status + await githubErrorDetail(res));
                 const json = await res.json();
                 if (json.content && json.content.sha) cloudSha = json.content.sha;
                 if (!json.content || !json.content.content) { await cloudSave(); return; }
