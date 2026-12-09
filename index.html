@@ -704,7 +704,15 @@
 
 <div id="soundEffect" style="display: none;"></div>
 
-<script src="cloud-config.js"></script>
+<script>
+// 云端自动存档配置（不含密钥；令牌在页面里输入后只保存在本机浏览器）
+window.FLOWER_WALL_CLOUD = {
+    owner: "TanyaLou",
+    repo: "tanyalou_funreadingwall_data",
+    path: "data.json",
+    branch: "main"
+};
+</script>
 <script>
     (function() {
         const DEFAULT_REWARDS = [
