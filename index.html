@@ -1484,7 +1484,7 @@ window.FLOWER_WALL_CLOUD = {
             if (res.status === 404) { cloudSha = null; return; }
             if (!res.ok) throw new Error('HTTP ' + res.status + await githubErrorDetail(res));
             const json = await res.json();
-            cloudSha = (json.content && json.content.sha) || null;
+            cloudSha = json.sha || (json.content && json.content.sha) || null;
         }
 
         async function cloudSave(retried) {
@@ -1546,9 +1546,10 @@ window.FLOWER_WALL_CLOUD = {
                 }
                 if (!res.ok) throw new Error('HTTP ' + res.status + await githubErrorDetail(res));
                 const json = await res.json();
-                if (json.content && json.content.sha) cloudSha = json.content.sha;
-                if (!json.content || !json.content.content) { await cloudSave(); return; }
-                const remote = JSON.parse(decodeBase64(json.content.content));
+                if (json.sha) cloudSha = json.sha;
+                else if (json.content && json.content.sha) cloudSha = json.content.sha;
+                if (!json.content) { await cloudSave(); return; }
+                const remote = JSON.parse(decodeBase64(json.content));
                 const remoteData = remote.data || remote;
                 const rosterMigrated = applyRosterMigration(remoteData);
                 const rewardsMigrated = applyRewardsMigration(remoteData);
