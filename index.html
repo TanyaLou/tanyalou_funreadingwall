@@ -721,11 +721,26 @@
             "🌟 请你夸夸我"
         ];
 
+        const ROSTER_VERSION = 2;
+
         const DEFAULT_NAMES = [
-            "申恩义", "杜翼鹏", "陈昊硕", "杜振涛", "陈子琰",
+            "申恩义", "杜翼鹏", "陈昊硕", "陈子琰",
             "申卫林", "张辰旭", "杜米洛", "陈梦涵", "杜欣杰",
-            "陈晓涵", "杜晨淼", "孟彩熙"
+            "陈晓涵", "杜晨淼", "孟彩熙",
+            "曾诗雅", "陈昊言", "陈会檬", "陈茂祖", "陈欣茹", "陈宇航",
+            "代天睿", "杜梦凡", "吴安迪", "杜星莹", "杜文哲", "杜雅萱",
+            "刘佳妮", "杜凯帆", "刘若萱", "陈浩硕", "曾奕雯", "杜雪战",
+            "张梓恒", "申秋莹", "张嘉政", "杜雨萱", "刘星语", "杜艺萌",
+            "杜又瑾", "陈安娜", "赵蕊", "申金玉"
         ];
+
+        // 一次性名单升级：老版本数据打开时自动换成新名单，不做第二遍
+        function applyRosterMigration(data) {
+            if (!data || data.rosterVersion === ROSTER_VERSION) return false;
+            data.students = DEFAULT_NAMES.slice();
+            data.rosterVersion = ROSTER_VERSION;
+            return true;
+        }
 
         let students = [...DEFAULT_NAMES];
         let dates = [];
@@ -740,6 +755,7 @@
             if (stored) {
                 try {
                     const data = JSON.parse(stored);
+                    applyRosterMigration(data);
                     if (data.students) students = data.students;
                     if (data.dates) dates = data.dates;
                     if (data.flowersByDate) flowersByDate = data.flowersByDate;
@@ -775,6 +791,7 @@
                 flowersByDate,
                 exchangeHistory,
                 rewards,
+                rosterVersion: ROSTER_VERSION,
                 updatedAt: Date.now()
             };
             localStorage.setItem('flowerRewardWallRankExchange', JSON.stringify(data));
@@ -1465,6 +1482,7 @@
                 if (!json.content || !json.content.content) { await cloudSave(); return; }
                 const remote = JSON.parse(decodeBase64(json.content.content));
                 const remoteData = remote.data || remote;
+                const rosterMigrated = applyRosterMigration(remoteData);
                 const remoteTime = remote.updatedAt || 0;
                 let localTime = 0;
                 try {
@@ -1482,15 +1500,18 @@
                     if (dates.length) currentDate = dates[0];
                     localStorage.setItem('flowerRewardWallRankExchange', JSON.stringify({
                         students, dates, flowersByDate, exchangeHistory, rewards,
+                        rosterVersion: ROSTER_VERSION,
                         updatedAt: remoteTime
                     }));
                     applyingCloud = false;
                     renderAll();
                     setCloudStatus('☁️ 已从云端恢复');
+                    if (rosterMigrated) cloudSave();
                 } else if (localTime > remoteTime) {
                     await cloudSave();
                 } else {
                     setCloudStatus('☁️ 已同步');
+                    if (rosterMigrated) cloudSave();
                 }
             } catch (e) {
                 setCloudStatus('☁️ 读取失败（点此重试）', 'error');
